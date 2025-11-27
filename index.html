@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>16タイプ診断サイト（サンプル）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f5f7;
+      color: #111;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    h1 {
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #555;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .question-index {
+      font-size: 0.85rem;
+      color: #777;
+      margin-bottom: 4px;
+    }
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .option {
+      background: #f7f7fb;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .option:hover {
+      background: #efeff9;
+    }
+    .option input[type="radio"] {
+      transform: scale(1.05);
+    }
+    .option-label-main {
+      font-size: 0.95rem;
+    }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    button {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.15s, background 0.15s;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+    .btn-primary {
+      background: #111827;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.2);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #0f172a;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(15,23,42,0.25);
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #d1d5db;
+      transform: translateY(-1px);
+    }
+    .progress {
+      margin: 12px 0 4px;
+      font-size: 0.8rem;
+      color: #555;
+    }
+    .progress-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+      transition: width 0.2s;
+    }
+    .result-title {
+      font-size: 1.3rem;
+      margin-bottom: 4px;
+    }
+    .type-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .type-tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+    }
+    .type-desc {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #444;
+    }
+    .type-extra {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #666;
+    }
+    .start-card {
+      text-align: center;
+    }
+    .start-card p {
+      font-size: 0.95rem;
+      color: #555;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-bottom: 6px;
+    }
+    @media (max-width: 480px) {
+      .card {
+        padding: 16px 14px;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>あなたはどのタイプの男？16タイプ診断</h1>
+    <div class="subtitle">60問の質問に答えると、MBTI風にあなたの「男性タイプ」を分類します。</div>
+
+    <div id="app"></div>
+  </div>
+
+  <script>
+    // ================================
+    // 16タイプの定義
+    // ================================
+    const TYPES = [
+      { id: "cool",      name: "クール系",              tag: "感情を表に出さない冷静タイプ", description: "落ち着いていて感情をあまり表に出さず、物事を俯瞰して見るタイプです。行動は控えめでも、内側ではしっかり考えています。" },
+      { id: "party",     name: "パリピ系",              tag: "陽キャ・場の空気を動かすタイプ", description: "人と一緒にいるのが好きで、盛り上げ役になることが多いタイプです。テンション高めで、初対面ともすぐ打ち解けます。" },
+      { id: "kind",      name: "優しい系（守護者）",    tag: "気遣いと安心感の塊", description: "相手の表情や空気をよく読み、傷つけないように立ち回れるタイプ。パートナーにとって“安心できる存在”になりやすいです。" },
+      { id: "intelli",   name: "インテリ系",            tag: "思考力と知識で戦うタイプ", description: "知的好奇心が強く、情報収集や思考が好きなタイプ。議論やロジックで物事を理解したい派です。" },
+      { id: "sports",    name: "体育会系",              tag: "体力・行動力・ノリのよさ", description: "体を動かすことやチームプレーが好きなタイプ。ストイックさやタフさを持ち、行動量で周りを引っ張ります。" },
+      { id: "organic",   name: "オーガニック系",        tag: "自然体・健康志向タイプ", description: "食事や生活習慣、メンタルバランスを大事にするタイプ。無理をしすぎず、自分と周りの心地よさを重視します。" },
+      { id: "modern",    name: "モダン系",              tag: "都会感・洗練・アップデート型", description: "トレンドや情報に敏感で、ファッションやインテリアにもこだわるタイプ。自分の見せ方を理解しています。" },
+      { id: "minimal",   name: "ミニマリスト系",        tag: "少数精鋭・スッキリ思考", description: "持ち物や人間関係を必要最小限にして、集中したいことにリソースを割くタイプ。整理整頓と効率化が好きです。" },
+      { id: "artist",    name: "アーティスト系",        tag: "感性重視・世界観の人", description: "音楽・デザイン・写真など、自分の感性を表現することが好きなタイプ。独自の世界観を持っています。" },
+      { id: "honest",    name: "誠実ド真面目系",        tag: "安定感と責任感の人", description: "約束やルールを守り、真面目にコツコツ積み重ねるタイプ。信頼されやすく、長期的な関係を築きやすいです。" },
+      { id: "venture",   name: "ベンチャー系（チャレンジャー）", tag: "行動と挑戦の人", description: "新しいことに飛び込み、リスクを取ってでも前に進みたいタイプ。仕事も恋愛も“動きながら考える”ことが多いです。" },
+      { id: "tech",      name: "テクノロジーオタク系",  tag: "分析・改善・ロジック好き", description: "ガジェットやIT、数字や仕組みをいじるのが好きなタイプ。派手ではなくとも、裏側から支える力があります。" },
+      { id: "philosophy",name: "哲学者系",              tag: "内省・概念・世界観の人", description: "ひとりで考える時間が必要で、物事の意味や背景を深く掘り下げるタイプ。会話の深さが魅力になりがちです。" },
+      { id: "passive",   name: "日和見系（受動安定）",  tag: "争わず・波風立てない人", description: "自分から強く主張するより、周りに合わせて穏やかに過ごしたいタイプ。衝突を避け、平和を大事にします。" },
+      { id: "ego",       name: "承認モンスター系（俺様）", tag: "自己主張とカリスマの人", description: "自分の存在感や成果を見てほしいタイプ。扱いにくい面もあるが、カリスマ性や勢いに惹かれる人も多いです。" },
+      { id: "sensitive", name: "感受性高い察し型",      tag: "繊細さと共感力の人", description: "空気や表情から相手の気持ちを察するのが得意なタイプ。優しさゆえに疲れやすい一面もあります。" }
+    ];
+
+    // ================================
+    // 質問定義
+    // ※ここに「60問」分を定義する
+    // 今はサンプルとして3問だけ入れてあります
+    // ================================
+    const QUESTIONS = [
+      {
+        id: "q1",
+        text: "あなたの身長はどれくらいですか？",
+        options: [
+          { value: "1", label: "160cm以下" },
+          { value: "2", label: "165〜170cm" },
+          { value: "3", label: "170〜175cm" },
+          { value: "4", label: "175〜180cm" },
+          { value: "5", label: "180cm以上" }
+        ],
+        // TODO: ここに「回答ごとのタイプへの加点」を入れる（Excelのロジックを反映）
+        weights: {
+          "1": { cool: 1, philosophy: 1 },
+          "2": { kind: 1, sensitive: 1 },
+          "3": { modern: 1 },
+          "4": { sports: 1, party: 1 },
+          "5": { ego: 1, venture: 1 }
+        }
+      },
+      {
+        id: "q2",
+        text: "人との交流でどれくらいエネルギーを使いますか？",
+        options: [
+          { value: "1", label: "かなり疲れる（ひとり時間必須）" },
+          { value: "2", label: "少し疲れる" },
+          { value: "3", label: "どちらとも言えない" },
+          { value: "4", label: "あまり疲れない" },
+          { value: "5", label: "むしろ元気になる" }
+        ],
+        weights: {
+          "1": { philosophy: 2, tech: 1, minimal: 1 },
+          "2": { cool: 1, organic: 1, honest: 1 },
+          "3": { modern: 1, kind: 1 },
+          "4": { party: 1, sports: 1, venture: 1 },
+          "5": { party: 2, ego: 1 }
+        }
+      },
+      {
+        id: "q3",
+        text: "お金を使うとき、最も優先しているものは何ですか？",
+        options: [
+          { value: "1", label: "その場の欲望・衝動" },
+          { value: "2", label: "楽しさ・経験" },
+          { value: "3", label: "バランスよく・損しないこと" },
+          { value: "4", label: "自己投資・成長" },
+          { value: "5", label: "将来の資産形成" }
+        ],
+        weights: {
+          "1": { party: 1, ego: 1 },
+          "2": { modern: 1, artist: 1 },
+          "3": { kind: 1, organic: 1 },
+          "4": { venture: 1, tech: 1, sports: 1 },
+          "5": { honest: 1, minimal: 1, philosophy: 1 }
+        }
+      }
+
+      // ★ここに、あなたのエクセルの「残りの57問」を
+      // 同じ形式で { id, text, options[5], weights } として追加していけば、
+      // 60問すべて回答 → 結果表示のサイトになります。
+    ];
+
+    // ================================
+    // 診断ロジック
+    // ================================
+    let currentIndex = -1; // -1 = スタート画面
+    const answers = {}; // { questionId: selectedValue }
+
+    const appEl = document.getElementById("app");
+
+    function render() {
+      appEl.innerHTML = "";
+
+      if (currentIndex === -1) {
+        renderStart();
+      } else if (currentIndex >= 0 && currentIndex < QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    }
+
+    function renderStart() {
+      const card = document.createElement("div");
+      card.className = "card start-card";
+
+      card.innerHTML = `
+        <div class="badge">MBTI風・16タイプ分類</div>
+        <p>全${QUESTIONS.length}問の質問に答えると、あなたがどの「男性16タイプ」に近いか診断します。</p>
+        <p>深く考えずに、ふだんの自分に一番近い選択肢を選んでください。</p>
+      `;
+
+      const btn = document.createElement("button");
+      btn.className = "btn-primary";
+      btn.textContent = "診断を始める";
+      btn.style.width = "100%";
+      btn.onclick = () => {
+        currentIndex = 0;
+        render();
+      };
+
+      card.appendChild(btn);
+      appEl.appendChild(card);
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const total = QUESTIONS.length;
+      const selectedValue = answers[q.id] || null;
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const progressText = document.createElement("div");
+      progressText.className = "progress";
+      progressText.textContent = `質問 ${currentIndex + 1} / ${total}`;
+      card.appendChild(progressText);
+
+      const barWrap = document.createElement("div");
+      barWrap.className = "progress-bar-wrap";
+      const bar = document.createElement("div");
+      bar.className = "progress-bar";
+      bar.style.width = `${((currentIndex) / total) * 100}%`;
+      barWrap.appendChild(bar);
+      card.appendChild(barWrap);
+
+      const qIndex
